@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "qnx.qnx-toolkit",
+    "ms-python.python",
+    "charliermarsh.ruff",
+    "dbaeumer.vscode-eslint",
+    "bradlc.vscode-tailwindcss",
+    "editorconfig.editorconfig"
+  ]
+}

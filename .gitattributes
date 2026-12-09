@@ -1,0 +1,26 @@
+# Enforce LF (Unix) line endings for QNX target, shell, C, Python, and TS files.
+# Prevents fatal CR (\r) syntax errors when scripts or .build files run on QNX 8.0 / WSL2.
+* text=auto eol=lf
+
+*.sh text eol=lf
+*.build text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.py text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+Makefile text eol=lf
+
+# Windows batch/powershell scripts keep CRLF
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.kev binary
+*.ifs binary

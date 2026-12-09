@@ -1,0 +1,77 @@
+# ==============================================================================
+# QNX-Lens .gitignore (Python + TypeScript + QNX SDP 8.0 + Docker + OS)
+# ==============================================================================
+
+# --- Environment & Secrets ---
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# --- Python (Backend / FastMCP / Trace Engine) ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+*.egg-info/
+dist/
+build/
+
+# --- Node.js / TypeScript (Frontend Workbench) ---
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# --- QNX SDP 8.0 Build Artifacts & Target Images ---
+# Never commit large QEMU disk images, compiled IFS binaries, or raw trace dumps
+*.o
+*.a
+*.ifs
+*.img
+*.qcow2
+*.vmdk
+*.tar.gz
+*.tar.gz.*
+qnx-target/build/
+qnx-target/bin/
+qnx-target/images/
+# Keep curated sample traces under sample-traces/, ignore ad-hoc dumps
+*.kev
+!sample-traces/*.kev
+!sample-traces/**/*.kev
+*.kev.txt
+!sample-traces/*.txt
+
+# --- IDEs & Editors ---
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+
+# --- OS Specific ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Logs & Temporary Files ---
+logs/
+*.log
+tmp/
