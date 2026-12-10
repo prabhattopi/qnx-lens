@@ -1,0 +1,25 @@
+     pid tid prio STATE          name               thread name         
+       1   1   0f RUNNING        procnto-smp-instr  idle_cpu_0          
+       1   2   0f READY          procnto-smp-instr  idle_cpu_1          
+       1   3 255i INTR           procnto-smp-instr  ipi_cpu_0           
+       1   4 255i INTR           procnto-smp-instr  ipi_cpu_1           
+       1   5 254i RUNNING        procnto-smp-instr  clock_cpu_0         
+       1   6 254i INTR           procnto-smp-instr  clock_cpu_1         
+       1   7   1f NANOSLEEP      procnto-smp-instr  sched_sporadic      
+       1   8  10r RECEIVE        procnto-smp-instr  8                   
+       1   9  10r RECEIVE        procnto-smp-instr  9                   
+       1  10  10r RECEIVE        procnto-smp-instr  10                  
+       1  11  10r REPLY          procnto-smp-instr  11                  
+       1  12  10r RECEIVE        procnto-smp-instr  12                  
+       1  13  10r RECEIVE        procnto-smp-instr  13                  
+       1  14  10r RECEIVE        procnto-smp-instr  14                  
+       1  15  10r RECEIVE        procnto-smp-instr  15                  
+       1  16  10r RECEIVE        procnto-smp-instr  16                  
+       1  17  10r RUNNING        procnto-smp-instr  17                  
+    8194   1  10r RECEIVE        slogger2           1                   
+    8194   2  10r RECEIVE        slogger2           random              
+    8195   1  10r RECEIVE        devc-ser8250       1                   
+    8195   2 254i INTR           devc-ser8250       2                   
+    8195   3 254i INTR           devc-ser8250       3                   
+    8196   1  10r SIGSUSPEND     ksh                1                   
+   40965   1  10r REPLY          pidin              1                   

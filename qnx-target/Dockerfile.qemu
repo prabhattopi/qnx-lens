@@ -1,0 +1,10 @@
+# Lightweight headless QEMU x86_64 runner for QNX OS 8.0 minimal IFS images (~150 MB)
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends qemu-system-x86 && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /work
+ENTRYPOINT ["qemu-system-x86_64"]
