@@ -1,0 +1,27 @@
+[project]
+name = "qnx-lens-backend"
+version = "0.1.0"
+description = "QNX 8.0 Real-Time Kernel Trace Engine, FastMCP Server & AI Copilot"
+readme = "../README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.10.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "httpx>=0.28.0",
+    "fastmcp>=2.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.8.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
