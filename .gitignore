@@ -75,3 +75,4 @@ desktop.ini
 logs/
 *.log
 tmp/
+backend/uploads/
