@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import shutil
 from collections.abc import AsyncIterator
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
@@ -133,6 +135,59 @@ async def api_upload_trace(file: Annotated[UploadFile, File(...)]) -> dict:
 @app.post("/api/copilot/ask", response_model=CopilotResponse)
 async def api_ask_copilot(req: CopilotRequest) -> CopilotResponse:
     return await ask_copilot(req, settings=settings)
+
+
+def _qemu_capture_capabilities() -> tuple[bool, Path, Path]:
+    repo_root = Path(__file__).resolve().parents[2]
+    script_path = repo_root / "scripts" / "run_qnx_qemu.ps1"
+    sdp_bat = settings.qnx_sdp_dir / "qnxsdp-env.bat"
+    has_ps = shutil.which("powershell.exe") is not None or shutil.which("powershell") is not None
+    available = script_path.exists() and sdp_bat.exists() and has_ps
+    return available, script_path, sdp_bat
+
+
+@app.get("/api/qemu/status")
+def api_qemu_status() -> dict:
+    available, script_path, _ = _qemu_capture_capabilities()
+    return {
+        "available": available,
+        "qnx_sdp_dir": str(settings.qnx_sdp_dir),
+        "script": str(script_path),
+    }
+
+
+@app.post("/api/qemu/capture")
+async def api_qemu_capture() -> dict:
+    available, script_path, _ = _qemu_capture_capabilities()
+    if not available:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "Live QEMU capture requires Windows PowerShell, Docker, and local QNX SDP 8.0. "
+                "Pre-captured QNX 8.0 traces remain available in offline mode."
+            ),
+        )
+
+    ps_bin = shutil.which("powershell.exe") or "powershell"
+    proc = await asyncio.create_subprocess_exec(
+        ps_bin,
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        str(script_path),
+        "-QnxSdpDir",
+        str(settings.qnx_sdp_dir),
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.STDOUT,
+    )
+    stdout_bytes, _ = await asyncio.wait_for(proc.communicate(), timeout=180.0)
+    output = stdout_bytes.decode("utf-8", errors="ignore")
+    if proc.returncode != 0:
+        raise HTTPException(status_code=500, detail=f"QEMU capture failed:\n{output[-1200:]}")
+
+    store = get_trace_store()
+    store.clear_cache()
+    return {"status": "ok", "traces": store.list_trace_ids(), "log_tail": output[-800:]}
 
 
 # Expose standard Streamable HTTP MCP endpoint at /mcp

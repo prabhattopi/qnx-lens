@@ -41,6 +41,10 @@ def test_fastapi_trace_endpoints() -> None:
         res_missing = client.get("/api/traces/does_not_exist")
         assert res_missing.status_code == 404
 
+        res_qemu = client.get("/api/qemu/status")
+        assert res_qemu.status_code == 200
+        assert "available" in res_qemu.json()
+
 
 def test_fastmcp_tools_registered_and_deterministic() -> None:
     tools = asyncio.run(mcp.list_tools())

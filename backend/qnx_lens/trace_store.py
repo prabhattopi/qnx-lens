@@ -49,6 +49,11 @@ class TraceStore:
         with self._lock:
             return sorted(self._paths.keys())
 
+    def clear_cache(self) -> None:
+        with self._lock:
+            self._cache.clear()
+        self.refresh_index()
+
     def get_report(self, trace_id: str) -> TraceAnalysisReport:
         with self._lock:
             if trace_id in self._cache:

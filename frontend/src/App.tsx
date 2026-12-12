@@ -7,14 +7,17 @@ import {
   Cpu,
   FileUp,
   Layers,
+  Play,
   ShieldAlert,
   Timer,
 } from 'lucide-react';
 import {
   fetchComparison,
   fetchHealth,
+  fetchQemuStatus,
   fetchTraceReport,
   fetchTraces,
+  triggerQemuCapture,
   uploadTraceFile,
 } from './api/client';
 import { CopilotPanel } from './components/CopilotPanel';
@@ -41,6 +44,8 @@ export function App() {
   const [report, setReport] = useState<TraceAnalysisReport | null>(null);
   const [comparison, setComparison] = useState<TraceComparison | null>(null);
   const [showKernelThreads, setShowKernelThreads] = useState(false);
+  const [qemuAvailable, setQemuAvailable] = useState(false);
+  const [capturingQemu, setCapturingQemu] = useState(false);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,9 +55,14 @@ export function App() {
     setLoading(true);
     setError(null);
     try {
-      const [h, t] = await Promise.all([fetchHealth(), fetchTraces()]);
+      const [h, t, q] = await Promise.all([
+        fetchHealth(),
+        fetchTraces(),
+        fetchQemuStatus().catch(() => ({ available: false, qnx_sdp_dir: '' })),
+      ]);
       setHealth(h);
       setTraces(t.traces);
+      setQemuAvailable(q.available);
       const ids = t.traces.map((x) => x.trace_id);
       if (ids.length > 0 && !ids.includes(activeTraceId)) {
         setActiveTraceId(ids[0]);
@@ -118,6 +128,23 @@ export function App() {
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  }
+
+  async function handleQemuCapture() {
+    if (!qemuAvailable || capturingQemu) return;
+    setCapturingQemu(true);
+    setError(null);
+    try {
+      await triggerQemuCapture();
+      const list = await fetchTraces();
+      setTraces(list.traces);
+      const rep = await fetchTraceReport(activeTraceId);
+      setReport(rep);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'QEMU capture failed');
+    } finally {
+      setCapturingQemu(false);
     }
   }
 
@@ -210,6 +237,21 @@ export function App() {
             >
               <FileUp className="h-3.5 w-3.5 text-emerald-400" />
               {uploading ? 'Decoding...' : 'Upload .kev / .txt'}
+            </button>
+
+            <button
+              type="button"
+              disabled={!qemuAvailable || capturingQemu}
+              title={
+                qemuAvailable
+                  ? 'Compile QNX 8.0 workload, boot QEMU, and capture live .kev traces'
+                  : 'Available when running locally on Windows with QNX SDP 8.0 + Docker'
+              }
+              onClick={() => void handleQemuCapture()}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-medium text-cyan-200 transition hover:bg-cyan-500/25 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Play className="h-3.5 w-3.5 text-cyan-400" />
+              {capturingQemu ? 'Capturing QNX 8.0...' : 'Capture QNX QEMU'}
             </button>
           </div>
         </div>

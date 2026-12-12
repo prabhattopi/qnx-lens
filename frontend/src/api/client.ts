@@ -59,3 +59,13 @@ export function askCopilot(params: {
     body: JSON.stringify(params),
   });
 }
+
+export function fetchQemuStatus(): Promise<{ available: boolean; qnx_sdp_dir: string }> {
+  return requestJson<{ available: boolean; qnx_sdp_dir: string }>('/api/qemu/status');
+}
+
+export function triggerQemuCapture(): Promise<{ status: string; traces: string[] }> {
+  return requestJson<{ status: string; traces: string[] }>('/api/qemu/capture', {
+    method: 'POST',
+  });
+}

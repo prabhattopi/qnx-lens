@@ -1,0 +1,42 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: qnx-lens-backend
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: production
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      OLLAMA_MODEL: qwen2.5-coder:3b
+      OLLAMA_TIMEOUT_SECONDS: "180"
+      SAMPLE_TRACES_DIR: /app/sample-traces
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./sample-traces:/app/sample-traces
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: qnx-lens-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+  # Optional: start a bundled Ollama container if you do not already run Ollama on host:
+  #   docker compose --profile with-ollama up --build
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["with-ollama"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+volumes:
+  ollama_data:
