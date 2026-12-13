@@ -10,6 +10,7 @@ import {
   Play,
   ShieldAlert,
   Timer,
+  X,
 } from 'lucide-react';
 import {
   fetchComparison,
@@ -44,6 +45,7 @@ export function App() {
   const [report, setReport] = useState<TraceAnalysisReport | null>(null);
   const [comparison, setComparison] = useState<TraceComparison | null>(null);
   const [showKernelThreads, setShowKernelThreads] = useState(false);
+  const [showMcpModal, setShowMcpModal] = useState(false);
   const [qemuAvailable, setQemuAvailable] = useState(false);
   const [capturingQemu, setCapturingQemu] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -178,9 +180,14 @@ export function App() {
                 <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] font-medium text-emerald-300">
                   QNX OS {report?.metadata.sys_release ?? '8.0.0'}
                 </span>
-                <span className="hidden rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-[11px] text-cyan-300 sm:inline-block">
+                <button
+                  type="button"
+                  onClick={() => setShowMcpModal(true)}
+                  className="hidden rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-[11px] text-cyan-300 transition hover:bg-cyan-500/20 sm:inline-block"
+                  title="View MCP IDE connection config & Codelab guide"
+                >
                   MCP /mcp
-                </span>
+                </button>
               </div>
               <p className="text-xs text-slate-400">
                 Real-Time Kernel Trace, Microsecond Jitter Flamegraph &amp; AI Copilot
@@ -613,6 +620,67 @@ export function App() {
           )
         )}
       </main>
+
+      {showMcpModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+          onClick={() => setShowMcpModal(false)}
+        >
+          <div
+            className="w-full max-w-xl rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center justify-between border-b border-slate-800 pb-3">
+              <div>
+                <h3 className="text-sm font-semibold text-white">
+                  Connect External IDEs via QNX-Lens MCP
+                </h3>
+                <p className="text-xs text-slate-400">
+                  Read-only Model Context Protocol gateway for Antigravity, VS Code, Cursor &amp; Claude
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowMcpModal(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs text-slate-300">
+              <p>
+                <b>HTTP Streamable Endpoint:</b>{' '}
+                <code className="rounded bg-slate-950 px-1.5 py-0.5 text-cyan-300">
+                  http://127.0.0.1:8000/mcp
+                </code>
+              </p>
+              <div>
+                <p className="mb-1.5 font-medium text-slate-200">
+                  Stdio MCP Client Config (Antigravity / VS Code / Cursor):
+                </p>
+                <pre className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 p-3 font-mono text-[11px] text-emerald-300">
+{`{
+  "mcpServers": {
+    "qnx-lens": {
+      "command": "python",
+      "args": ["-m", "qnx_lens.mcp_server"],
+      "cwd": "./backend"
+    }
+  }
+}`}
+                </pre>
+              </div>
+              <p className="text-slate-400">
+                <b>Offline Mode:</b> Pre-captured QNX 8.0 traces in{' '}
+                <code className="text-slate-200">sample-traces/</code> work out-of-the-box
+                without QNX SDP installed. See{' '}
+                <code className="text-emerald-300">codelab/README.md</code> for the full step-by-step guide.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
