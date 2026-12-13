@@ -2,7 +2,7 @@
 
 > **AI-Native Real-Time Kernel Trace, Jitter Flamegraph & MCP Workbench for QNX OS 8.0**
 
-[![CI](https://github.com/OWNER/qnx-lens/actions/workflows/ci.yml/badge.svg)](./.github/workflows/ci.yml)
+[![CI](https://github.com/prabhattopi/qnx-lens/actions/workflows/ci.yml/badge.svg)](./.github/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![QNX Target](https://img.shields.io/badge/QNX-SDP%208.0-00A86B.svg)](https://www.qnx.com/getqnx)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12+-3776AB.svg)](https://www.python.org/)
